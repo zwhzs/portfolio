@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Portfolio | 构建智能未来</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --neon-cyan: #00f5d4;
+            --neon-purple: #9b5de5;
+            --neon-pink: #f72585;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 0;
+        }
+
+        #hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+        }
+
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 80%, rgba(155, 93, 229, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 245, 212, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        #canvas-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 1000px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(0, 245, 212, 0.1);
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            margin-bottom: 30px;
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 245, 212, 0.2); }
+            50% { box-shadow: 0 0 40px rgba(0, 245, 212, 0.4); }
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--neon-cyan) 50%, var(--neon-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 80px rgba(0, 245, 212, 0.5);
+        }
+
+        .hero-subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 50px;
+            line-height: 1.8;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .scroll-indicator .mouse {
+            width: 24px;
+            height: 40px;
+            border: 2px solid var(--text-secondary);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .scroll-indicator .mouse::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: var(--neon-cyan);
+            border-radius: 2px;
+            animation: scroll-wheel 1.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        @keyframes scroll-wheel {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(15px); }
+        }
+
+        #products {
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .section-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            position: relative;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent 30%, var(--neon-cyan) 50%, var(--neon-purple) 70%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .product-card:hover::before {
+            opacity: 1;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(0, 245, 212, 0.15);
+        }
+
+        .product-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-icon {
+            font-size: 4rem;
+            animation: icon-float 3s ease-in-out infinite;
+        }
+
+        @keyframes icon-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .product-image::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 40%, rgba(0, 245, 212, 0.1) 50%, transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .product-card:hover .product-image::before {
+            transform: translateX(100%);
+        }
+
+        .product-content {
+            padding: 30px;
+        }
+
+        .product-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 245, 212, 0.1);
+            color: var(--neon-cyan);
+            font-size: 0.75rem;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .product-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .product-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .product-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .product-tag {
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .product-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.1) 0%, rgba(155, 93, 229, 0.1) 100%);
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            border-radius: 8px;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .product-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.2) 0%, rgba(155, 93, 229, 0.2) 100%);
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
+            transform: translateY(-2px);
+        }
+
+        #capabilities {
+            background: var(--bg-primary);
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .tech-item {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .tech-item:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        footer a:hover {
+            text-shadow: 0 0 20px rgba(0, 245, 212, 0.5);
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 0;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section id="hero">
+        <canvas id="canvas-bg"></canvas>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span>AI Developer & Researcher</span>
+            </div>
+            <h1 class="hero-title">Build the Future with AI</h1>
+            <h2 class="hero-subtitle">AI 项目作品集</h2>
+            <p class="hero-description">
+                6个完整的AI项目，覆盖对话系统、推荐系统、计算机视觉、
+                AIGC生成、多智能体Agent与MLOps全链路部署
+            </p>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse"></div>
+            <span>Scroll</span>
+        </div>
+    </section>
+
+    <section id="products">
+        <div class="container">
+            <div class="section-header fade-in">
+                <p class="section-tag">AI Projects</p>
+                <h2 class="section-title">项目作品展示</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="products-grid">
+                <a href="https://github.com/zwhzs/1-long-cat" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-01-ai-chatbot.jpg" alt="智能对话引擎" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">自然语言处理</span>
+                        <h3 class="product-title">智能对话引擎</h3>
+                        <p class="product-description">
+                            基于龙猫API的智能对话系统，采用FastAPI构建后端，Streamlit构建前端，
+                            支持多轮对话、上下文理解与实时响应，完整实现前后端分离架构。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">FastAPI</span>
+                            <span class="product-tag">Streamlit</span>
+                            <span class="product-tag">龙猫API</span>
+                            <span class="product-tag">Docker</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://github.com/zwhzs/2-recsys" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-02-e-commerce.jpg" alt="智能推荐引擎" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">推荐系统</span>
+                        <h3 class="product-title">智能推荐引擎</h3>
+                        <p class="product-description">
+                            基于协同过滤和深度学习的电商商品推荐系统，采用混合推荐策略：
+                            DeepFM深度学习模型结合用户画像和商品特征进行精准预测。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">DeepFM</span>
+                            <span class="product-tag">Redis</span>
+                            <span class="product-tag">Kafka</span>
+                            <span class="product-tag">MLflow</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://github.com/zwhzs/3-surveillance" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-03-smart-city.jpg" alt="VisionForge 视觉平台" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">计算机视觉</span>
+                        <h3 class="product-title">VisionForge 视觉平台</h3>
+                        <p class="product-description">
+                            基于计算机视觉的智慧城市实时监控与目标检测系统，支持YOLO多目标实时检测、
+                            人车分类识别、异常行为告警与多路视频流同时监控。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">YOLO</span>
+                            <span class="product-tag">OpenCV</span>
+                            <span class="product-tag">TensorRT</span>
+                            <span class="product-tag">CUDA</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://github.com/zwhzs/4-art-studio" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-04-art-studio.jpg" alt="AI艺术创作平台" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">AIGC</span>
+                        <h3 class="product-title">AI艺术创作平台</h3>
+                        <p class="product-description">
+                            基于智谱AI Cogview-3的AI艺术创作平台，支持文生图功能，可选择写实、动漫、
+                            油画、水彩等10+种艺术风格，FastAPI后端+Streamlit前端完整实现。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">Stable Diffusion</span>
+                            <span class="product-tag">Diffusers</span>
+                            <span class="product-tag">FastAPI</span>
+                            <span class="product-tag">Streamlit</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://github.com/zwhzs/5-ai-agent" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-05-agent-system.png" alt="AI Agent 框架" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">Agent</span>
+                        <h3 class="product-title">AI Agent 框架</h3>
+                        <p class="product-description">
+                            完全自主研发的多Agent协作研究系统，不依赖第三方Agent框架。实现Coordinator、Researcher、
+                            Analyst、Writer四个专用Agent协同工作，自主完成研究-分析-报告全流程。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">ReAct</span>
+                            <span class="product-tag">AutoGPT</span>
+                            <span class="product-tag">Vector DB</span>
+                            <span class="product-tag">API</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://github.com/zwhzs/6-mlops-platform" target="_blank" class="product-card fade-in">
+                    <div class="product-image">
+                        <img src="images/product-06-mlops.png" alt="MLOps 部署平台" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="product-content">
+                        <span class="product-category">MLOps</span>
+                        <h3 class="product-title">MLOps 部署平台</h3>
+                        <p class="product-description">
+                            轻量级MLOps平台，用于管理机器学习模型的版本、部署和监控。支持模型注册、一键部署为REST API、
+                            实时监控CPU和内存使用情况，直观的可视化Web界面操作简便。
+                        </p>
+                        <div class="product-tags">
+                            <span class="product-tag">Docker</span>
+                            <span class="product-tag">Kubernetes</span>
+                            <span class="product-tag">Triton</span>
+                            <span class="product-tag">Prometheus</span>
+                        </div>
+                        <div class="product-btn">
+                            <span>查看项目</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="capabilities">
+        <div class="container">
+            <div class="section-header fade-in">
+                <p class="section-tag">Tech Stack</p>
+                <h2 class="section-title">技术栈</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="skills-container fade-in">
+                <span class="tech-item">Python</span>
+                <span class="tech-item">PyTorch</span>
+                <span class="tech-item">FastAPI</span>
+                <span class="tech-item">Streamlit</span>
+                <span class="tech-item">LangChain</span>
+                <span class="tech-item">Hugging Face</span>
+                <span class="tech-item">Docker</span>
+                <span class="tech-item">CUDA</span>
+                <span class="tech-item">YOLO</span>
+                <span class="tech-item">Stable Diffusion</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>GitHub: <a href="https://github.com/zwhzs" target="_blank">@zwhzs</a></p>
+        <p>邮箱: <a href="mailto:2381486909@qq.com">2381486909@qq.com</a></p>
+        <p>电话: <a href="tel:15205996630">15205996630</a></p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        const particleCount = 80;
+        const connectionDistance = 150;
+
+        function resize() {
+            width = canvas.width = canvas.offsetWidth;
+            height = canvas.height = canvas.offsetHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 245, 212, 0.6)';
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            resize();
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 245, 212, ${0.2 * (1 - dist / connectionDistance)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        init();
+        animate();
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

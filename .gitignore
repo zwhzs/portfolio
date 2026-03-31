@@ -1,0 +1,43 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local env files
+.env
+.env.local
+
+# Model files (large files)
+*.pth
+*.pt
+*.h5
+*.onnx
+*.bin
+models/checkpoints/
+models/saved/
+
+# Data
+data/conversations/
+data/logs/
+
+# Sub-projects (separate repos)
+ai-chatbot-project/
